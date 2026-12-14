@@ -60,3 +60,20 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - run: bun run test
+
+  # Gate job: the single required status check for the main branch ruleset.
+  status:
+    name: Validate Code
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [test]
+    steps:
+      - name: Check job results
+        env:
+          # Passed via env, not inlined into the script (zizmor: template injection).
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "$TEST_RESULT" != "success" ]; then
+            echo "test jobs finished with: $TEST_RESULT"
+            exit 1
+          fi
