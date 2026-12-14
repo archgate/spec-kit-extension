@@ -1,0 +1,48 @@
+schema_version: "1.0"
+
+extension:
+  id: archgate
+  name: "Archgate ADR Governance"
+  version: "0.1.0"
+  description: "Load your Architecture Decision Records into planning and enforce them on the implementation with archgate check."
+  category: process
+  effect: read-write
+  author: archgate
+  repository: https://github.com/archgate/spec-kit-extension
+  license: Apache-2.0
+  homepage: https://cli.archgate.dev
+
+requires:
+  speckit_version: ">=1.5.0"
+  tools:
+    - name: archgate
+      version: ">=0.63.0"
+      required: true
+
+provides:
+  commands:
+    - name: speckit.archgate.context
+      file: commands/speckit.archgate.context.md
+      description: "Brief the agent on the ADRs that govern this feature before the plan is written"
+    - name: speckit.archgate.check
+      file: commands/speckit.archgate.check.md
+      description: "Run archgate check and report or fix ADR violations in the implementation"
+    - name: speckit.archgate.adr
+      file: commands/speckit.archgate.adr.md
+      description: "Draft an ADR for a significant decision in the current plan that no ADR covers yet"
+
+hooks:
+  before_plan:
+    command: speckit.archgate.context
+    optional: false
+    description: "Load the governing ADRs so the plan respects them"
+  after_implement:
+    command: speckit.archgate.check
+    optional: false
+    description: "Check the implementation against the ADRs' executable rules"
+
+tags:
+  - "adr"
+  - "architecture"
+  - "governance"
+  - "compliance"
