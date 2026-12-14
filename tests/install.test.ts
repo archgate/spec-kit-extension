@@ -1,7 +1,7 @@
 // Installs the extension into a real Spec Kit project with the `specify` CLI
 // and checks what Spec Kit generated.
 import { beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, mustRun, readManifest, tempDir } from "./helpers";
 
@@ -64,6 +64,18 @@ describe("specify extension add --dev", () => {
     test("has no unresolved cross-reference placeholders", () => {
       expect(readFileSync(skill(), "utf8")).not.toMatch(/__SPECKIT_COMMAND_/u);
     });
+  });
+
+  test("copies only the files the extension needs at runtime", () => {
+    const installed = readdirSync(
+      join(project, ".specify", "extensions", manifest.extension.id)
+    )
+      // Spec Kit's own marker for --dev installs.
+      .filter((name) => name !== ".specify-dev")
+      .sort();
+    expect(installed).toEqual(
+      ["CHANGELOG.md", "LICENSE", "README.md", "commands", "extension.yml"].sort()
+    );
   });
 
   test("the prerequisites script the commands call exists", () => {

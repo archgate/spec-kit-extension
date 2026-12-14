@@ -100,18 +100,26 @@ describe("archgate output the commands rely on", () => {
     });
   });
 
-  test("adr create makes an ADR from --title, --domain and --body", () => {
+  test("adr create writes a template with the sections the adr command fills", async () => {
     const project = makeArchgateProject();
-    const body = "## Context\n\nTest.\n\n## Decision\n\nTest.\n";
     const result = mustRun(
       [
         "archgate", "adr", "create", "--title", "Use Bun", "--domain", "general",
-        "--files", "src/**/*.ts", "--body", body, "--json",
+        "--files", "src/**/*.ts", "--json",
       ],
       project
     );
-    const created = JSON.parse(result.stdout) as { id: string };
+    const created = JSON.parse(result.stdout) as { id: string; filePath: string };
     expect(created.id).toMatch(/^GEN-\d+$/u);
     expect(created.id).not.toBe("GEN-001");
+
+    const adr = await Bun.file(created.filePath).text();
+    expect(adr).toStartWith("---\n");
+    expect(adr).toContain('files: ["src/**/*.ts"]');
+    const sections = [
+      ...readText("commands/speckit.archgate.adr.md").matchAll(/^\d+\. `## ([^`]+)`/gmu),
+    ];
+    expect(sections.length).toBeGreaterThan(0);
+    for (const [, heading] of sections) expect(adr).toContain(`## ${heading}`);
   });
 });
