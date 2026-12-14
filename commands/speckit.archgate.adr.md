@@ -54,17 +54,18 @@ Show the draft to the user and wait for approval or changes.
 
 ### Step 5: Create the ADR
 
-Write the approved body to a temporary file, then run:
+Create the ADR file from Archgate's template with one command:
 
 ```bash
-archgate adr create --title "<title>" --domain <domain> --body "$(cat <temp-file>)" --json
+archgate adr create --title "<title>" --domain <domain> --json
 ```
 
-On PowerShell, read the file with `Get-Content -Raw <temp-file>`. Pass `--files "<glob>,<glob>"` if the decision governs specific paths. Do not pass `--rules`: the ADR has no rule file yet.
+Add `--files "<glob>,<glob>"` if the decision governs specific paths. Do not pass `--rules`: the ADR has no rule file yet. Do not pass the body on the command line: Markdown with quotes and backticks is hard to escape safely in a shell.
+
+The JSON output has `id` and `filePath`. Open `filePath` with your file editing tool. Keep the frontmatter (the block between the `---` lines) and the `#` title exactly as Archgate wrote them. Replace everything after the title with the approved draft.
 
 Report the new ADR's ID and path. If the Compliance section says a rule could enforce the decision, suggest writing a `.rules.ts` companion next.
 
 ## Notes
 
-- Never edit or overwrite an existing ADR from this command.
-- Delete the temporary file when done.
+- Never edit or overwrite an existing ADR from this command. Only edit the file `archgate adr create` just made.

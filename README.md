@@ -62,7 +62,26 @@ unless you ask it to. It retries a fix at most three times, then reports what is
 
 ## Contributing
 
-Issues and pull requests are welcome. Test changes against a real project with `specify extension add --dev`, and run each command in at least one agent before opening a pull request.
+Issues and pull requests are welcome.
+
+The test suite needs [Bun](https://bun.sh), the `specify` CLI and the `archgate` CLI on your `PATH`:
+
+```bash
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+npm install -g archgate
+bun install
+bun run test
+```
+
+The tests check three things:
+
+- `extension.yml` and the command files follow Spec Kit's manifest rules and the catalog's submission rules.
+- `specify extension add --dev` installs the extension into a real Spec Kit project, registers both hooks and renders every command.
+- Every `archgate` subcommand and flag the commands use exists, and `archgate check --output json` has the fields the check command reads.
+
+CI runs them against the minimum versions in `extension.yml` and against the newest Spec Kit and Archgate, every week.
+
+The tests cannot check what an agent does with the instructions. Before opening a pull request, also run each command you changed in at least one agent.
 
 ## License
 

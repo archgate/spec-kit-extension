@@ -1,0 +1,10 @@
+# Files Spec Kit should not copy into a project on install.
+# Only extension.yml, commands/, README.md, LICENSE and CHANGELOG.md are needed.
+.git/
+.github/
+.gitignore
+node_modules/
+tests/
+package.json
+bun.lock
+tsconfig.json
